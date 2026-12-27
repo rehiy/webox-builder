@@ -1,0 +1,53 @@
+name: Alpine 3.25 source builds
+on:
+  pull_request:
+    paths:
+      - 'modern/**'
+      - '.github/workflows/modern-source-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        component:
+          - main/nginx
+          - main/mariadb
+          - community/redis
+          - main/nodejs
+          - community/php85
+          - community/php85-pecl-redis
+          - community/php85-pecl-xdebug
+          - community/php85-pecl-imagick
+          - community/php85-pecl-maxminddb
+          - community/php85-pecl-swoole
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build from checksummed source recipes
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          mkdir -p output
+          docker run --rm -v "$PWD/modern:/recipes:ro" -v "$PWD/output:/out" alpine:3.25 sh /recipes/build-apk.sh "$COMPONENT"
+          echo "ARTIFACT=${COMPONENT#*/}" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: alpine-3.25-${{ env.ARTIFACT }}
+          path: output/
+  mysql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build MySQL 8.4 LTS
+        run: |
+          mkdir -p mysql-output
+          docker run --rm -v "$PWD/modern:/recipes:ro" -v "$PWD/mysql-output:/out" ubuntu:24.04 sh /recipes/build-mysql.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: mysql-8.4-lts-linux
+          path: mysql-output/
