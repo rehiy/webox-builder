@@ -23,6 +23,12 @@ su builder -c "git init /home/builder/aports && git -C /home/builder/aports remo
 recipe="/home/builder/aports/$component"
 actual=$(sed -n 's/^pkgver=//p' "$recipe/APKBUILD"):$(sed -n 's/^pkgrel=//p' "$recipe/APKBUILD")
 [ "$actual" = "$expected" ] || { echo "Unexpected recipe version: $actual (expected $expected)" >&2; exit 1; }
+if [ "$component" = main/mariadb ]; then
+    # Avoid the rotating mirror redirect; the official archive has the
+    # same SHA-512 checksum as the pinned Alpine recipe.
+    grep -q 'https://mirror.mariadb.org/' "$recipe/APKBUILD"
+    sed -i 's|https://mirror.mariadb.org/|https://archive.mariadb.org/|g' "$recipe/APKBUILD"
+fi
 if [ "$component" = community/php85-pecl-imagick ]; then
     # Extend the pinned recipe without changing upstream source checksums.
     cp "$here/patches/imagick-imagemagick-7.1.2-38.patch" "$recipe/"
