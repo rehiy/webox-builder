@@ -46,3 +46,7 @@ mysqladmin -u root password a1B2c3E4
 # More Issues
 
 See https://www.anrip.com/webox for more issues
+
+## Modern source builds
+
+Use [modern/README.md](modern/README.md) for the Alpine 3.25 source build pipeline. It builds native APKs from pinned distro-maintained source recipes; the original Ubuntu/Homebrew portable distribution remains a legacy build.

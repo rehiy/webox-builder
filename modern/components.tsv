@@ -1,0 +1,10 @@
+main/nginx	1.30.9	0
+main/mariadb	11.8.10	0
+community/redis	8.8.1	0
+main/nodejs	26.15.1	0
+community/php85	8.5.14	0
+community/php85-pecl-redis	6.4.0_rc2	0
+community/php85-pecl-xdebug	3.5.3	0
+community/php85-pecl-imagick	3.8.1	1
+community/php85-pecl-maxminddb	1.15.0	0
+community/php85-pecl-swoole	6.3.0	0
