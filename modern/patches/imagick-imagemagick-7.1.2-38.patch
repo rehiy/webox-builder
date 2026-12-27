@@ -1,0 +1,29 @@
+--- a/tests/151_Imagick_subImageMatch_basic.phpt
++++ b/tests/151_Imagick_subImageMatch_basic.phpt
+@@ -49,3 +49,11 @@
+-    ksort($bestMatch);
+-    foreach ($bestMatch as $key => $value) {
+-        echo "$key : $value\n";
++    // The vignette makes the best-match coordinates version-dependent.
++    // Keep exact expectations for the tested ImageMagick releases.
++    $updated = strpos($version['versionString'], 'ImageMagick 7.1.2-38 ') === 0;
++    $expectedX = $updated ? 53 : 50;
++    $expectedY = $updated ? 51 : 50;
++    echo "height : " . $bestMatch['height'] . "\n";
++    echo "width : " . $bestMatch['width'] . "\n";
++    if ($bestMatch['x'] != $expectedX || $bestMatch['y'] != $expectedY) {
++        echo "Unexpected match: " . $bestMatch['x'] . "," . $bestMatch['y'] . "\n";
++    } else {
++        echo "Match location verified\n";
+@@ -62,2 +70 @@
+-x : 50
+-y : 50
++Match location verified
+--- a/tests/bug20636.phpt
++++ b/tests/bug20636.phpt
+@@ -22,2 +21,0 @@
+-$image->newImage(0, 0, '#dddddd', 'png' );
+-
+@@ -24,0 +23,2 @@
++    // Newer ImageMagick rejects invalid dimensions at image creation.
++    $image->newImage(0, 0, '#dddddd', 'png' );

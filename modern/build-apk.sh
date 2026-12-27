@@ -23,6 +23,16 @@ su builder -c "git init /home/builder/aports && git -C /home/builder/aports remo
 recipe="/home/builder/aports/$component"
 actual=$(sed -n 's/^pkgver=//p' "$recipe/APKBUILD"):$(sed -n 's/^pkgrel=//p' "$recipe/APKBUILD")
 [ "$actual" = "$expected" ] || { echo "Unexpected recipe version: $actual (expected $expected)" >&2; exit 1; }
+if [ "$component" = community/php85-pecl-imagick ]; then
+    # Extend the pinned recipe without changing upstream source checksums.
+    cp "$here/patches/imagick-imagemagick-7.1.2-38.patch" "$recipe/"
+    cat >> "$recipe/APKBUILD" <<'EOF'
+source="$source imagick-imagemagick-7.1.2-38.patch"
+sha512sums="$sha512sums
+39b713878d4159fc281f3642e991026d578d53dde4229a0b4676d094d06ea52383736d565773e6f910d32d8de3d2c3e31398d0d62a1249b171e82bda2b7e3984  imagick-imagemagick-7.1.2-38.patch
+"
+EOF
+fi
 su builder -c "cd '$recipe' && REPODEST=/home/builder/packages abuild -r"
 mkdir -p /out
 cp -a /home/builder/packages/. /out/
