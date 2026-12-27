@@ -16,17 +16,17 @@ apk add --no-cache alpine-sdk git ca-certificates
 adduser -D builder
 addgroup builder abuild
 su builder -c 'abuild-keygen -a -n'
-cp /home/builder/.abuild/*.pub /etc/apk/keys/
+cp /home/builder/.config/abuild/*.pub /etc/apk/keys/
 
 # Use the exact Alpine-maintained source recipes, including checksums and patches.
 su builder -c "git init /home/builder/aports && git -C /home/builder/aports remote add origin https://github.com/alpinelinux/aports.git && git -C /home/builder/aports fetch --depth=1 origin $ref && git -C /home/builder/aports checkout --detach FETCH_HEAD"
 recipe="/home/builder/aports/$component"
 actual=$(sed -n 's/^pkgver=//p' "$recipe/APKBUILD"):$(sed -n 's/^pkgrel=//p' "$recipe/APKBUILD")
 [ "$actual" = "$expected" ] || { echo "Unexpected recipe version: $actual (expected $expected)" >&2; exit 1; }
-su builder -c "cd '$recipe' && abuild -r"
+su builder -c "cd '$recipe' && REPODEST=/home/builder/packages abuild -r"
 mkdir -p /out
 cp -a /home/builder/packages/. /out/
-cp /home/builder/.abuild/*.pub /out/
+cp /home/builder/.config/abuild/*.pub /out/
 apk info -vv > /out/build-environment.txt
 printf '%s\t%s\t%s\n' "$ref" "$component" "$actual" > /out/source-version.tsv
 chmod -R a+rX /out
